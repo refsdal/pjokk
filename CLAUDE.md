@@ -18,7 +18,7 @@ separate test deploy).
 > **Runtime note (2026-09-01):** the app has had three runtimes. It ran on
 > Cloudflare Workers + D1 + R2 + KV through Phase 10; it then ran as a Bun
 > process in a container against Postgres and S3-compatible storage; since
-> the Go migration the backend is a single static Go binary in a `scratch`
+> the Go migration the backend is a single static Go binary in a distroless
 > image, still against Postgres and object storage, with the SPA embedded in
 > the binary. Comments through the codebase that say "this used to be X on
 > Workers" or "ports `apps/api/src/routes/feeds.ts`" are deliberate: they
@@ -72,7 +72,7 @@ separate test deploy).
   (`apps/server`, module `github.com/refsdal/pjokk/server`) serving both the
   SPA and the API from one process. The SPA, the OpenAPI spec, the SQL
   migrations and the IANA zone database are all `go:embed`ed, which is what
-  lets the runtime image be `scratch`. No CORS in the default setup (same
+  lets the runtime image be distroless `static`. No CORS in the default setup (same
   origin).
 - **Spec first.** `openapi/pjokk.yaml` at the repo root is hand-written and
   is the single source of truth. It does triple duty: `oapi-codegen`
@@ -678,7 +678,7 @@ sheet pattern — build the pattern well once.
 - Backups: a nightly row dump to object storage, pruned after 30 days — the
   window the privacy policy commits to for a deletion to take full effect. A
   row dump rather than `pg_dump` so the image needs no Postgres client binary
-  (the `scratch` runtime could not run one anyway). Two deliberate
+  (the distroless runtime could not run one anyway). Two deliberate
   subtractions: **live credential columns are nulled before the dump**
   (`users.password`, `accounts.access_token`/`refresh_token`/`id_token`,
   `sessions.token`) — thirty days of retained snapshots must not amount to
@@ -817,7 +817,7 @@ sheet pattern — build the pattern well once.
 > TypeScript one deleted. `apps/api` + `apps/server` (Bun, Hono,
 > `@hono/zod-openapi`, Drizzle, better-auth, Stripe) are gone; `apps/server`
 > is now a Go module producing one static binary that embeds the SPA, the
-> spec and the migrations, shipped from a `scratch` image built for amd64 and
+> spec and the migrations, shipped from a distroless image built for amd64 and
 > arm64. What changed in kind, not just in language: the OpenAPI document
 > flipped from generated to **hand-written and authoritative**
 > (`openapi/pjokk.yaml` → oapi-codegen strict server + runtime request
