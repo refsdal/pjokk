@@ -1,4 +1,4 @@
-# Dependabot keeps three ecosystems fresh. Workflow actions are pinned by
+# Dependabot keeps four ecosystems fresh. Workflow actions are pinned by
 # commit hash with a trailing version comment — Dependabot updates both the
 # hash and the comment together. Minor/patch bumps are grouped into one PR
 # per ecosystem to keep the noise down; majors arrive individually so their
@@ -18,12 +18,19 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # Limen alone: it is the auth layer, it is young, and its patch releases
+      # have changed the session format (0.2.4 began signing tokens). In the
+      # group below it held every other Go update hostage.
+      limen:
+        patterns: ["github.com/thecodearcher/limen*"]
       go-minor-patch:
         update-types: [minor, patch]
         patterns: ["*"]
+        exclude-patterns: ["github.com/thecodearcher/limen*"]
 
-  # The bun workspaces (bun.lock) go through the npm ecosystem.
-  - package-ecosystem: npm
+  # `bun`, not `npm`: the npm updater refuses a repo whose only lockfile is
+  # bun.lock, and it does so in a job log nobody reads.
+  - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
