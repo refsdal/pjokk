@@ -50,7 +50,7 @@ jobs:
           # mise itself, pinned like every other tool: the action otherwise
           # resolves "latest", which once pointed at a tag with no assets.
           version: 2026.9.1
-          install_args: "go bun aqua:goreleaser/goreleaser aqua:golangci/golangci-lint"
+          install_args: "go bun node aqua:goreleaser/goreleaser aqua:golangci/golangci-lint"
 
       # mise does not cache Go modules; do it directly, keyed on the module
       # that actually owns go.sum.

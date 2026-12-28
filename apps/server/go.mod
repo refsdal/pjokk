@@ -1,6 +1,6 @@
 module github.com/refsdal/pjokk/server
 
-go 1.27.0
+go 1.27.5
 
 require (
 	github.com/SherClockHolmes/webpush-go v1.4.0

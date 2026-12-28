@@ -1,18 +1,21 @@
 # Toolchain pin for Pjokk — the single source of truth for dev AND CI.
-# `mise install` in the repo gives everyone the same Go + Bun plus the
+# `mise install` in the repo gives everyone the same Go + Bun + Node plus the
 # codegen tools `go generate` expects on PATH (sqlc, oapi-codegen, goose).
 # CI installs from this same file via jdx/mise-action, but only the subset
 # each workflow needs (install_args) — never the `go:` codegen tools, which
 # are compiled from source and which CI never runs: generated code is
 # committed and a drift-guard test enforces it.
 [tools]
-go = "1.27.0"
+go = "1.27.5"
 bun = "1.4"
+# The importers under scripts/ and the i18n check are node CLIs; their tests
+# spawn `node` by name, so `bun run check` and `bun run test` need it.
+node = "24"
 "go:github.com/sqlc-dev/sqlc/cmd/sqlc" = "1.31.1"
 "go:github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen" = "2.8.0"
-"go:github.com/pressly/goose/v3/cmd/goose" = "3.28.0"
+"go:github.com/pressly/goose/v3/cmd/goose" = "3.30.2"
 "aqua:goreleaser/goreleaser" = "2.18.0"
-"aqua:golangci/golangci-lint" = "2.13.2"
+"aqua:golangci/golangci-lint" = "2.16.0"
 "aqua:caarlos0/svu" = "3.4.1"
 "aqua:sigstore/cosign" = "3.1.3"
 "aqua:anchore/syft" = "1.51.1"
