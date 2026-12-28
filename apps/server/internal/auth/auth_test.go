@@ -278,7 +278,7 @@ func TestSessionFromRequestRefreshingReissuesTheCookie(t *testing.T) {
 		SET "created_at" = now() - interval '2 days',
 		    "expires_at" = now() + interval '5 days'
 		WHERE "token" = $1`,
-		cookie.Value,
+		storedToken(cookie),
 	); err != nil {
 		t.Fatalf("age the session: %v", err)
 	}
@@ -303,7 +303,7 @@ func TestSessionFromRequestRefreshingReissuesTheCookie(t *testing.T) {
 	// The extension is persisted too, not just announced to the browser.
 	var expiresAt time.Time
 	if err := f.rig.Pool.QueryRow(f.ctx,
-		`SELECT "expires_at" FROM "sessions" WHERE "token" = $1`, cookie.Value,
+		`SELECT "expires_at" FROM "sessions" WHERE "token" = $1`, storedToken(cookie),
 	).Scan(&expiresAt); err != nil {
 		t.Fatalf("read session expiry: %v", err)
 	}
@@ -395,6 +395,28 @@ func TestBannedUserRejectedOnLimenRoutes(t *testing.T) {
 	f.mux.ServeHTTP(rec, req)
 	if rec.Code == http.StatusUnauthorized {
 		t.Errorf("signout must stay reachable for a banned session, got 401: %s", rec.Body.String())
+	}
+}
+
+// Limen signs the token it puts in a cookie; the bare one, which is what the
+// sessions table (and any copy of it) holds, must not work as a cookie.
+func TestUnsignedSessionTokenIsRefused(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t, false)
+
+	_, cookie := f.signIn("Signed", "signed@example.com")
+	bare := *cookie
+	bare.Value = storedToken(cookie)
+	if bare.Value == cookie.Value {
+		t.Fatal("the cookie holds the bare token; Limen no longer signs it")
+	}
+
+	session, err := f.svc.SessionFromRequest(signedInRequest(&bare))
+	if err != nil {
+		t.Fatalf("SessionFromRequest: %v", err)
+	}
+	if session != nil {
+		t.Errorf("an unsigned token resolved to a session for %q", session.Email)
 	}
 }
 
@@ -871,11 +893,11 @@ func TestImpersonatedSessionMetadataHoldsNoAdminToken(t *testing.T) {
 
 	var metadata string
 	if err := f.rig.Pool.QueryRow(f.ctx,
-		`SELECT COALESCE("metadata", '') FROM "sessions" WHERE "token" = $1`, impersonated.Value,
+		`SELECT COALESCE("metadata", '') FROM "sessions" WHERE "token" = $1`, storedToken(impersonated),
 	).Scan(&metadata); err != nil {
 		t.Fatalf("read impersonated session metadata: %v", err)
 	}
-	if strings.Contains(metadata, adminCookie.Value) {
+	if strings.Contains(metadata, storedToken(adminCookie)) {
 		t.Fatalf("the admin's session token is readable from the impersonated session: %s", metadata)
 	}
 	if strings.Contains(metadata, "admin_token") {
@@ -885,11 +907,11 @@ func TestImpersonatedSessionMetadataHoldsNoAdminToken(t *testing.T) {
 	// It is in the server-only table instead.
 	var stored string
 	if err := f.rig.Pool.QueryRow(f.ctx,
-		`SELECT "admin_token" FROM "impersonation" WHERE "impersonated_token" = $1`, impersonated.Value,
+		`SELECT "admin_token" FROM "impersonation" WHERE "impersonated_token" = $1`, storedToken(impersonated),
 	).Scan(&stored); err != nil {
 		t.Fatalf("read impersonation record: %v", err)
 	}
-	if stored != adminCookie.Value {
+	if stored != storedToken(adminCookie) {
 		t.Fatalf("impersonation record holds %q, want the admin token", stored)
 	}
 }
@@ -952,7 +974,7 @@ func TestStopImpersonatingIsTerminalWhenAdminSessionIsGone(t *testing.T) {
 
 	// The admin's own session disappears mid-impersonation (signed out
 	// elsewhere, expiry cleanup, another admin revoking them).
-	if _, err := f.rig.Pool.Exec(f.ctx, `DELETE FROM "sessions" WHERE "token" = $1`, adminCookie.Value); err != nil {
+	if _, err := f.rig.Pool.Exec(f.ctx, `DELETE FROM "sessions" WHERE "token" = $1`, storedToken(adminCookie)); err != nil {
 		t.Fatalf("delete admin session: %v", err)
 	}
 
@@ -1072,7 +1094,7 @@ func TestSessionMetadataStoresNoRawAddress(t *testing.T) {
 
 	var metadata string
 	if err := f.rig.Pool.QueryRow(f.ctx,
-		`SELECT COALESCE("metadata", '') FROM "sessions" WHERE "token" = $1`, cookie.Value,
+		`SELECT COALESCE("metadata", '') FROM "sessions" WHERE "token" = $1`, storedToken(cookie),
 	).Scan(&metadata); err != nil {
 		t.Fatalf("read session metadata: %v", err)
 	}
@@ -1297,4 +1319,14 @@ func TestCreateEmptyFamilyLeavesNoMembers(t *testing.T) {
 	if name != "Solo" {
 		t.Errorf("family name = %q, want Solo", name)
 	}
+}
+
+// storedToken is the token as the sessions table holds it: a cookie carries
+// "<token>.<signature>". Looking a row up by the cookie value matches nothing,
+// which would make every "the session is gone" assertion pass vacuously.
+func storedToken(cookie *http.Cookie) string {
+	if i := strings.LastIndex(cookie.Value, "."); i >= 0 {
+		return cookie.Value[:i]
+	}
+	return cookie.Value
 }

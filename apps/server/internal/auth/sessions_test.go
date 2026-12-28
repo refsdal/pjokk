@@ -41,7 +41,7 @@ func (f *fixture) signInAgain(email, userAgent string) *http.Cookie {
 func (f *fixture) sessionID(cookie *http.Cookie) string {
 	f.tabs.Helper()
 	var id string
-	if err := f.rig.Pool.QueryRow(f.ctx, `SELECT "id" FROM "sessions" WHERE "token" = $1`, cookie.Value).Scan(&id); err != nil {
+	if err := f.rig.Pool.QueryRow(f.ctx, `SELECT "id" FROM "sessions" WHERE "token" = $1`, storedToken(cookie)).Scan(&id); err != nil {
 		f.tabs.Fatalf("session id: %v", err)
 	}
 	return id
@@ -163,7 +163,7 @@ func TestSessionActivityIsRecorded(t *testing.T) {
 	f := newFixture(t, false)
 	_, cookie := f.signIn("Anne", "anne@example.com")
 	if _, err := f.rig.Pool.Exec(f.ctx,
-		`UPDATE "sessions" SET "last_access" = now() - interval '10 minutes' WHERE "token" = $1`, cookie.Value); err != nil {
+		`UPDATE "sessions" SET "last_access" = now() - interval '10 minutes' WHERE "token" = $1`, storedToken(cookie)); err != nil {
 		t.Fatalf("age the session: %v", err)
 	}
 
@@ -171,7 +171,7 @@ func TestSessionActivityIsRecorded(t *testing.T) {
 		t.Fatal("the session did not resolve")
 	}
 	var lastAccess time.Time
-	if err := f.rig.Pool.QueryRow(f.ctx, `SELECT "last_access" FROM "sessions" WHERE "token" = $1`, cookie.Value).Scan(&lastAccess); err != nil {
+	if err := f.rig.Pool.QueryRow(f.ctx, `SELECT "last_access" FROM "sessions" WHERE "token" = $1`, storedToken(cookie)).Scan(&lastAccess); err != nil {
 		t.Fatalf("read last_access: %v", err)
 	}
 	if time.Since(lastAccess) > time.Minute {

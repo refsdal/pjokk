@@ -29,7 +29,7 @@
         "idb-keyval": "^6.3.0",
         "jspdf": "^4.2.1",
         "jspdf-autotable": "^5.0.9",
-        "limen-auth": "^0.2.1",
+        "limen-auth": "^0.2.2",
         "openapi-fetch": "^0.17.0",
         "qrcode": "^1.5.4",
         "react": "^19.3.1",
@@ -951,7 +951,7 @@
 
     "lightningcss-win32-x64-msvc": ["lightningcss-win32-x64-msvc@1.33.0", "", { "os": "win32", "cpu": "x64" }, "sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA=="],
 
-    "limen-auth": ["limen-auth@0.2.1", "", { "dependencies": { "nanostores": "^1.3.0" }, "peerDependencies": { "@simplewebauthn/browser": "^14.0.0", "react": ">=18", "solid-js": ">=1", "svelte": ">=4", "vue": ">=3" }, "optionalPeers": ["@simplewebauthn/browser", "react", "solid-js", "svelte", "vue"] }, "sha512-k7a88ycHuIEXjcONI15T7z8snsO143KbHkYm7trJ+EeCGkL15gqW4d2tL8uoBXctbSpwKhOjVHLDX2W9+/9fZw=="],
+    "limen-auth": ["limen-auth@0.2.2", "", { "dependencies": { "nanostores": "^1.3.0" }, "peerDependencies": { "@simplewebauthn/browser": "^14.0.0", "react": ">=18", "solid-js": ">=1", "svelte": ">=4", "vue": ">=3" }, "optionalPeers": ["@simplewebauthn/browser", "react", "solid-js", "svelte", "vue"] }, "sha512-akCD1K/Pux3mK2OmefjNHNXtyUqIzw3VP/d5YZkNFbEWMupqIy/MFaoNdNm7lN1aaZLh5nNZwPa2rk/q/b5OgQ=="],
 
     "locate-path": ["locate-path@5.0.0", "", { "dependencies": { "p-locate": "^4.1.0" } }, "sha512-t7hw9pI+WvuwNJXwk5zVHpyhIqzg2qTlklJOf0mVxGSbe3Fp2VieZcduNYjaLDoy6p9uGpQEGWG87WpMKlNq8g=="],
 

@@ -148,8 +148,12 @@ func (s *service) bannedGuard(next http.Handler) http.Handler {
 			return
 		}
 
-		token := sessionToken(r)
-		if token == "" {
+		// The cookie carries a signed token and the table the bare one, so
+		// it has to be verified before the lookup: looking up what the
+		// client sent would match no row and wave every banned user through.
+		// A signature that does not verify is a session Limen refuses too.
+		token, ok := s.core.VerifySignedValue(sessionToken(r))
+		if !ok {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -169,6 +173,17 @@ func (s *service) bannedGuard(next http.Handler) http.Handler {
 
 		next.ServeHTTP(w, r)
 	})
+}
+
+// storedToken returns the token as the sessions table holds it. Session.Token
+// is already in that form; a value taken from a cookie is signed. Accepting
+// both is what Limen's own RevokeSession does — this is for callers inside
+// the server, never a way to authenticate a request.
+func (s *service) storedToken(token string) string {
+	if stored, ok := s.core.VerifySignedValue(token); ok {
+		return stored
+	}
+	return token
 }
 
 // sessionToken mirrors Limen's own token extraction: cookie first, then a
