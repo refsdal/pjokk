@@ -217,7 +217,7 @@ volume under `fs` — each night, and prunes snapshots older than **30 days**,
 the window the privacy policy commits to for a deletion to take full effect.
 
 A row dump rather than `pg_dump`, so the image needs no Postgres client binary
-(the `scratch` runtime could not run one), and the result stays portable across
+(the distroless runtime could not run one), and the result stays portable across
 whatever runs the database.
 
 The table list is checked against the live schema by a test, in both
@@ -296,7 +296,7 @@ to the apex with no server and no JavaScript of its own.
 
 | Layer | Choice |
 |---|---|
-| Runtime | Go 1.27, stdlib `net/http`, no framework. One static CGO-free binary on `scratch`, with the SPA, the spec, the migrations and the tz database embedded in it |
+| Runtime | Go 1.27, stdlib `net/http`, no framework. One static CGO-free binary on distroless `static`, with the SPA, the spec, the migrations and the tz database embedded in it |
 | API | Spec-first: `openapi/pjokk.yaml` is hand-written and authoritative. oapi-codegen generates the strict server, kin-openapi validates every request against the same spec at runtime, and openapi-typescript generates the SPA's client types from it. Scalar docs at `/api/docs` |
 | Data | pgx + sqlc (typed Go from plain SQL) + goose migrations, on Postgres. Files through a storage port with two drivers: `fs` (a volume) or `s3` (any S3-compatible store) |
 | Auth | [Limen](https://github.com/thecodearcher/limen) — Google + email/password, its Organizations plugin (an organization *is* a family), invite-code redeem as the only signup door. Confined to `internal/auth` behind one interface, with its HTTP routes on an allowlist |
