@@ -21,10 +21,11 @@ JOIN "users" u ON u."id" = s."user_id"
 WHERE s."token" = $1 AND s."user_id" = $2;
 
 -- name: GetSessionRecord :one
--- The session's owner, its metadata blob (JSON in a text column, the shape
--- Limen's SessionSchema serialises) and the expiry used to size the restored
--- admin cookie.
+-- The session's id (Limen's UpdateSession needs it), its owner, its metadata
+-- blob (JSON in a text column, the shape Limen's SessionSchema serialises)
+-- and the expiry used to size the restored admin cookie.
 SELECT
+    "id" AS id,
     "user_id" AS user_id,
     COALESCE("metadata", '') AS metadata,
     "expires_at" AS expires_at

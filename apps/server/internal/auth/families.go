@@ -391,21 +391,23 @@ func (s *service) SetMemberRole(ctx context.Context, familyID, memberID, role st
 // there is nothing to deliver back to the client — which is why this method
 // can take a bare token rather than a ResponseWriter.
 func (s *service) SetActiveFamily(ctx context.Context, sessionToken, familyID string) error {
-	session := &limen.Session{Token: sessionToken}
-
-	if familyID == "" {
-		if _, err := s.org.SetActiveOrganization(ctx, session, nil); err != nil {
-			return fmt.Errorf("auth: clear active family: %w", err)
-		}
-		return nil
-	}
-
+	sessionToken = s.storedToken(sessionToken)
 	record, err := s.q.GetSessionRecord(ctx, sessionToken)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrSessionNotFound
 		}
 		return fmt.Errorf("auth: load session: %w", err)
+	}
+	// Limen updates by id as well as token; without the id it tries to
+	// insert a new row.
+	session := &limen.Session{ID: record.ID, Token: sessionToken}
+
+	if familyID == "" {
+		if _, err := s.org.SetActiveOrganization(ctx, session, nil); err != nil {
+			return fmt.Errorf("auth: clear active family: %w", err)
+		}
+		return nil
 	}
 
 	members, err := s.q.CountFamilyMembership(ctx, gen.CountFamilyMembershipParams{

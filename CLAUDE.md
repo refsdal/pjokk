@@ -200,6 +200,11 @@ separate test deploy).
     `knownRouteIDs` is hand-maintained: an upgrade that adds a route
     upstream would silently enable it, which is why
     `TestLimenRouteAllowlist` probes concrete paths.
+  - **A cookie holds `<token>.<signature>`; the `sessions` table holds the
+    bare token** (Limen 0.2.4). Anything that takes a token off a request
+    and looks a row up must verify it first (`VerifySignedValue`) — the
+    lookup otherwise matches nothing, which for the banned guard means
+    letting everyone through.
 - Social sign-in: Google + email/password. Design the login screen to accept a
   third provider button (Apple) without rework — Apple sign-in becomes
   mandatory only if/when a Capacitor App Store build ships. **Passkeys are

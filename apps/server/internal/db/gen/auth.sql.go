@@ -440,6 +440,7 @@ func (q *Queries) GetImpersonation(ctx context.Context, impersonatedToken string
 
 const getSessionRecord = `-- name: GetSessionRecord :one
 SELECT
+    "id" AS id,
     "user_id" AS user_id,
     COALESCE("metadata", '') AS metadata,
     "expires_at" AS expires_at
@@ -448,18 +449,24 @@ WHERE "token" = $1
 `
 
 type GetSessionRecordRow struct {
+	ID        string
 	UserID    string
 	Metadata  string
 	ExpiresAt pgtype.Timestamptz
 }
 
-// The session's owner, its metadata blob (JSON in a text column, the shape
-// Limen's SessionSchema serialises) and the expiry used to size the restored
-// admin cookie.
+// The session's id (Limen's UpdateSession needs it), its owner, its metadata
+// blob (JSON in a text column, the shape Limen's SessionSchema serialises)
+// and the expiry used to size the restored admin cookie.
 func (q *Queries) GetSessionRecord(ctx context.Context, token string) (GetSessionRecordRow, error) {
 	row := q.db.QueryRow(ctx, getSessionRecord, token)
 	var i GetSessionRecordRow
-	err := row.Scan(&i.UserID, &i.Metadata, &i.ExpiresAt)
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Metadata,
+		&i.ExpiresAt,
+	)
 	return i, err
 }
 

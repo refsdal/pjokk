@@ -15,12 +15,12 @@ require (
 	github.com/oapi-codegen/runtime v1.10.1
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/robfig/cron/v3 v3.0.1
-	github.com/thecodearcher/limen v0.2.3
-	github.com/thecodearcher/limen/adapters/sql v0.2.1
-	github.com/thecodearcher/limen/plugins/credential-password v0.2.2
-	github.com/thecodearcher/limen/plugins/oauth v0.2.1
-	github.com/thecodearcher/limen/plugins/oauth-google v0.2.1
-	github.com/thecodearcher/limen/plugins/organization v0.1.1
+	github.com/thecodearcher/limen v0.2.5
+	github.com/thecodearcher/limen/adapters/sql v0.2.2
+	github.com/thecodearcher/limen/plugins/credential-password v0.2.3
+	github.com/thecodearcher/limen/plugins/oauth v0.2.2
+	github.com/thecodearcher/limen/plugins/oauth-google v0.2.3
+	github.com/thecodearcher/limen/plugins/organization v0.1.2
 )
 
 require (

@@ -3358,3 +3358,17 @@ faster?" Measured before deciding.
   already independent (own family, own client address): 385 s → 204 s →
   113 s at one, two and four workers.
 
+## 2026-12-28 — Limen 0.2.5: session tokens are signed
+
+- **Everyone signs in once more after this deploy.** Limen 0.2.4 puts
+  `<token>.<signature>` in the cookie and refuses a bare token, so every
+  cookie issued before the upgrade stops working. No bridge that accepts
+  the old form: it would accept a token read out of the database, which is
+  what the signature is there to prevent. Kiosk devices and API keys are
+  our own credentials and are unaffected.
+- **The table still holds the bare token**, so what comes off a request is
+  verified before it is looked up. `bannedGuard` was the dangerous one: it
+  looked up the raw cookie value and lets a request with no matching row
+  through, so unchanged it would have stopped guarding anything.
+- **`limen` has a Dependabot group of its own.** One auth patch release had
+  held eight unrelated Go updates back for six weeks.

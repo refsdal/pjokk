@@ -97,14 +97,18 @@ func (s *service) Impersonate(ctx context.Context, w http.ResponseWriter, r *htt
 	// Merge rather than replace: CreateSession already stored the session's
 	// own metadata (address digest, user agent) and dropping it would lose
 	// the audit value of the impersonated session itself.
-	metadata, err := s.sessionMetadata(ctx, result.Token)
+	//
+	// Everything below keys on the STORED token. result.Token is the signed
+	// form that belongs in a cookie and matches no row.
+	token := result.Session.Token
+	metadata, err := s.sessionMetadata(ctx, token)
 	if err == nil {
 		metadata[metaImpersonatedBy] = adminSession.UserID
-		err = s.writeSessionMetadata(ctx, result.Token, metadata)
+		err = s.writeSessionMetadata(ctx, token, metadata)
 	}
 	if err == nil {
 		err = s.q.CreateImpersonation(ctx, gen.CreateImpersonationParams{
-			ImpersonatedToken: result.Token,
+			ImpersonatedToken: token,
 			AdminToken:        adminSession.Token,
 			AdminID:           adminSession.UserID,
 		})
@@ -117,12 +121,12 @@ func (s *service) Impersonate(ctx context.Context, w http.ResponseWriter, r *htt
 		// exists and would be indistinguishable from the target signing in
 		// themselves, or unstoppable because nothing knows how to get back.
 		// Revoke it (which cascades the impersonation row away) and fail.
-		_ = s.limen.RevokeSession(ctx, result.Token)
+		_ = s.limen.RevokeSession(ctx, token)
 		return err
 	}
 
 	if err := s.core.Cookies().SetSessionCookie(w, result); err != nil {
-		_ = s.limen.RevokeSession(ctx, result.Token)
+		_ = s.limen.RevokeSession(ctx, token)
 		return fmt.Errorf("auth: set impersonated session cookie: %w", err)
 	}
 	return nil
@@ -165,7 +169,8 @@ func (s *service) StopImpersonating(ctx context.Context, w http.ResponseWriter, 
 			errors.New("auth: the admin session to restore has expired, signed out instead"))
 	}
 
-	s.core.Cookies().Set(w, sessionCookieName, record.AdminToken, maxAge)
+	// The table holds the stored token; a cookie carries the signed one.
+	s.core.Cookies().Set(w, sessionCookieName, s.core.SignValue(record.AdminToken), maxAge)
 
 	// Revoking the impersonated session cascades its impersonation row away
 	// (00003), so there is nothing else to clean up.
@@ -212,7 +217,11 @@ func (s *service) writeSessionMetadata(ctx context.Context, token string, metada
 	if err != nil {
 		return fmt.Errorf("auth: encode session metadata: %w", err)
 	}
-	if _, err := s.core.SessionManager.UpdateSession(ctx, &limen.Session{Token: token}, map[limen.SchemaField]any{
+	record, err := s.q.GetSessionRecord(ctx, token)
+	if err != nil {
+		return fmt.Errorf("auth: write session metadata: %w", err)
+	}
+	if _, err := s.core.SessionManager.UpdateSession(ctx, &limen.Session{ID: record.ID, Token: token}, map[limen.SchemaField]any{
 		limen.SessionSchemaMetadataField: string(encoded),
 	}); err != nil {
 		return fmt.Errorf("auth: write session metadata: %w", err)

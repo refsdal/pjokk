@@ -113,7 +113,12 @@ func sessionCookieFrom(t *testing.T, res *testrig.Result) string {
 
 // tokenOf strips the "limen_session=" prefix off a Cookie header value.
 func tokenOf(cookie string) string {
-	return strings.TrimPrefix(cookie, sessionCookieName+"=")
+	token := strings.TrimPrefix(cookie, sessionCookieName+"=")
+	// "<token>.<signature>" — the sessions table holds the token alone.
+	if i := strings.LastIndex(token, "."); i >= 0 {
+		return token[:i]
+	}
+	return token
 }
 
 // signInWith drives the real credential sign-in route with an arbitrary
