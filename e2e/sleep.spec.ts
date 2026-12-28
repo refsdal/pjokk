@@ -193,7 +193,9 @@ test("the awake card counts naps only and adds last night; the timeline gives th
   await page.reload();
 
   // The night is last night's hour, not one of today's naps.
-  await expect(page.getByText(/^1 nap · \d+:\d\d today · night 1:00$/)).toBeVisible({
+  // Just after midnight only the nap's minutes since then are today's, and
+  // under an hour reads "51 min" rather than "1:00".
+  await expect(page.getByText(/^1 nap · (\d+:\d\d|\d+ min) today · night 1:00$/)).toBeVisible({
     timeout: 10_000,
   });
 
