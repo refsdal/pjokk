@@ -1,0 +1,44 @@
+name: Vulnerabilities
+
+# Known vulnerabilities in what we ship and build with. Weekly, because an
+# advisory lands without anyone touching this repo, and on a PR that changes
+# a dependency. Deliberately NOT part of test.yml: a new advisory must not
+# block an unrelated merge or a release that may be the fix.
+#
+# This also watches the Go version in .mise.toml, which Dependabot does not
+# update: the standard library's own fixes arrive only by bumping it.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/vulnerabilities.yml
+      - .mise.toml
+      - apps/server/go.mod
+      - apps/server/go.sum
+      - bun.lock
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+        with:
+          version: 2026.9.1
+          install_args: "go bun"
+
+      # Only fails on a vulnerability the code can actually reach.
+      - name: Go (govulncheck)
+        run: cd apps/server && go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
+      # `!cancelled()` so one half failing never hides the other.
+      - name: JavaScript (bun audit)
+        if: ${{ !cancelled() }}
+        run: bun audit --audit-level=high
