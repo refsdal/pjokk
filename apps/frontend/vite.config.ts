@@ -150,6 +150,15 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        // jsPDF's optional renderers — html2canvas and DOMPurify behind
+        // `.html()`, canvg (`index.es`) behind `addSvgAsImage()`. The PDFs
+        // here are text and tables and call neither, so these chunks are
+        // never requested; precaching them cost every install 380 kB.
+        globIgnores: [
+          "**/html2canvas-*.js",
+          "**/purify.es-*.js",
+          "**/index.es-*.js",
+        ],
         // Push + notification-click handlers live beside the generated SW.
         importScripts: ["push-sw.js"],
         // The SPA shell must never swallow API/auth routes. "/" used to be
