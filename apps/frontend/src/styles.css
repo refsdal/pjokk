@@ -305,6 +305,7 @@ input[type="number"] {
     animation: none;
   }
   * {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat every utility class */
     transition-duration: 0.01ms !important;
   }
 }

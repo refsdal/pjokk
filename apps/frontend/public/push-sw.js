@@ -39,13 +39,13 @@ self.addEventListener("notificationclick", (event) => {
   const picked = (data.actions || []).find((a) => a.action === event.action);
   // A background button (Snooze): the server is told, and nothing opens.
   // The URL carries its own signed token, so no session is needed.
-  if (picked && picked.post) {
+  if (picked?.post) {
     event.waitUntil(fetch(picked.url, { method: "POST" }).catch(() => {}));
     return;
   }
   // A button carries its own deep link (e.g. /home?log=feed); the body tap
   // keeps the notification's url.
-  const url = (picked && picked.url) || data.url || "/home";
+  const url = picked?.url || data.url || "/home";
   event.waitUntil(
     self.clients
       .matchAll({ type: "window", includeUncontrolled: true })

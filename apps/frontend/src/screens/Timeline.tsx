@@ -39,7 +39,7 @@ export function TimelineScreen() {
   ];
   const chipKeys = chipOptions.map((o) => o.value).join(",");
   // A filter left over from before a switch went off: back to All.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: chipKeys stands for chipOptions
+  // chipKeys stands for chipOptions, which is a new array every render.
   useEffect(() => {
     if (filter && !chipKeys.split(",").includes(filter)) setFilter(null);
   }, [filter, chipKeys]);
@@ -85,7 +85,7 @@ export function TimelineScreen() {
       </div>
       {searchOpen && (
         <Input
-          // biome-ignore lint/a11y/noAutofocus: the field appears on the user's own tap.
+          // The field appears on the user's own tap.
           autoFocus
           type="search"
           placeholder={t("Search notes, medicines, milestones…")}

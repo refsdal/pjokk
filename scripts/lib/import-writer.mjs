@@ -198,7 +198,7 @@ export function createWriter({
 
   const finish = (outPath, { log = console.log } = {}) => {
     if (resolveEmail) out.push("", "COMMIT;");
-    writeFileSync(outPath, out.join("\n") + "\n");
+    writeFileSync(outPath, `${out.join("\n")}\n`);
     const inserts = out.filter((l) => l.startsWith("INSERT")).length;
     log(`wrote ${outPath} (${inserts} inserts)`);
     const tables = Object.entries(counts);
