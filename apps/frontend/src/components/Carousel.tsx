@@ -66,6 +66,7 @@ export function Carousel({
   };
   // A programmatic scroll a swipe interrupted never "arrives": once the
   // strip has come to rest anywhere, the position is the truth again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: positionIndex only reads the ref; listing it would re-subscribe every render
   useEffect(() => {
     const el = strip.current;
     if (!el) return;

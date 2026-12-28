@@ -62,7 +62,7 @@
             end = parsed.endHour;
           }
         }
-      } catch (e) {
+      } catch {
         // Malformed schedule: fall back to the default window.
       }
       const h = new Date().getHours();
@@ -97,7 +97,7 @@
           : "#faf9f7";
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", color);
-  } catch (e) {
+  } catch {
     // Storage unavailable, or anything else: leave index.html's default in
     // place — dark, because that is the value an installed app's baked status
     // bar needs. This must never be the reason the app fails to start.

@@ -160,9 +160,9 @@ export async function promptInstall(): Promise<void> {
 
 export function useInstallState(): InstallState {
   const v = useSyncExternalStore(subscribe, getVersion, getVersion);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `v` is the
-  // store's version counter — it exists precisely to re-read browser state
-  // that React cannot see change.
+  // `v` is the store's version counter — it exists precisely to re-read
+  // browser state that React cannot see change.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   return useMemo(() => detectInstallState(readEnv()), [v]);
 }
 

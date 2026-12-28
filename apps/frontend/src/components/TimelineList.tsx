@@ -377,7 +377,7 @@ export function TimelineList({
   const nextDoseFor = (entry: TimelineEntry): Date | null => {
     if (entry.kind !== "medicine" || !entry.medicineId) return null;
     const m = (catalogue.data ?? []).find((c) => c.id === entry.medicineId);
-    if (!m || !m.lastDoseAt) return null;
+    if (!m?.lastDoseAt) return null;
     if (new Date(m.lastDoseAt).getTime() !== new Date(entry.time).getTime())
       return null;
     return nextDoseFrom(m);

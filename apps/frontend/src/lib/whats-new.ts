@@ -80,5 +80,5 @@ export function pending(
  * announcement as though it were news.
  */
 export function highestSeq(entries: WhatsNewEntry[]): number {
-  return entries.reduce((max, e) => (e.seq > max ? e.seq : max), 0);
+  return entries.reduce((max, e) => Math.max(e.seq, max), 0);
 }

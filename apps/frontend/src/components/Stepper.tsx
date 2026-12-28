@@ -37,6 +37,7 @@ export function Stepper({
   const [draft, setDraft] = useState<string | null>(null);
   const shown =
     draft ?? (decimals > 0 ? value.toFixed(decimals) : String(value));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new value IS the trigger that discards the draft
   useEffect(() => {
     setDraft(null);
   }, [value]);

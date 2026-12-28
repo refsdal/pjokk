@@ -468,7 +468,7 @@ export function FeedSheet({
 
         {type === "breast" && (
           <>
-            {timer && timer.caretakerName && (
+            {timer?.caretakerName && (
               <p className="px-1 text-sm text-muted">
                 {t("Timer started by")} {timer.caretakerName}
               </p>
