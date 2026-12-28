@@ -13,12 +13,7 @@ function toastMutationError(prefix: string, err: Error) {
 // The six Phase 3 activity types: one generic client path for all of them.
 
 export type OtherKind =
-  | "medicine"
-  | "bath"
-  | "note"
-  | "milestone"
-  | "measurement"
-  | "pump";
+  "medicine" | "bath" | "note" | "milestone" | "measurement" | "pump";
 
 // Path templates per kind — dispatch is by kind and the per-kind payload
 // types below keep call sites honest. client.GET/POST/PATCH/DELETE want a

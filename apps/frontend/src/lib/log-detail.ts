@@ -12,12 +12,7 @@ import { t } from "@/lib/i18n";
 export type FeedContents = "formula" | "breast_milk" | "mixed";
 export type FeedAppetite = "well" | "some" | "little";
 export type DiaperColor =
-  | "yellow"
-  | "green"
-  | "brown"
-  | "black"
-  | "red"
-  | "other";
+  "yellow" | "green" | "brown" | "black" | "red" | "other";
 export type DiaperConsistency = "normal" | "loose" | "firm";
 export type SleepType = "nap" | "night";
 
