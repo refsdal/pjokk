@@ -32,7 +32,7 @@
     "@types/node": "^26.6.12",
     "@types/web-push": "^3.6.4",
     "typescript": "^7.1.2",
-    "web-push": "^3.6.7"
+    "web-push": "^4.0.0"
   },
   "trustedDependencies": [
     "@biomejs/biome",
