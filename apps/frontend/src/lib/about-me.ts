@@ -232,11 +232,7 @@ export function foodRoutine(feeds: FeedLog[], now = new Date()): FoodRoutine {
 // nobody.
 
 export type AboutSectionKey =
-  | "family"
-  | "sleep"
-  | "food"
-  | "medicines"
-  | "contacts";
+  "family" | "sleep" | "food" | "medicines" | "contacts";
 export type AboutLine = { label: string; value: string };
 export type AboutSection = {
   key: AboutSectionKey;
