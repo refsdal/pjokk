@@ -60,3 +60,75 @@ test("a brand-new invitee auto-redeems on opening the join link", async ({ page,
   await expect(invitee.getByText("Baby autojoin").first()).toBeVisible();
   await ctx.close();
 });
+
+// Skip saves "onboarded" while Home, mounting, refetches /api/me. If that GET
+// was answered from before the save and lands right behind it, the older
+// answer must not win: it sent the invitee back into the tour. The two
+// responses are held here so that they always arrive in that order, together.
+test("a stale /api/me behind the save does not reopen the first run", async ({ page, request, browser }, testInfo) => {
+  await freshFamily(page, request, "stale-me");
+  const res = await page.request.post("/api/invites", { data: { role: "member" } });
+  expect(res.ok(), await res.text()).toBeTruthy();
+  const { code } = (await res.json()) as { code: string };
+
+  const inviteeEmail = freshEmail("stale-invitee");
+  await apiSignup(request, inviteeEmail);
+  const ctx = await browser.newContext(asDevice(testInfo, 1));
+  await seedDayMode(ctx);
+  await ctx.addInitScript(() => {
+    const real = window.fetch.bind(window);
+    const w = window as unknown as { armMeRace?: boolean; meRace: string[] };
+    w.meRace = [];
+    let staleRead = () => {};
+    const read = new Promise<void>((resolve) => {
+      staleRead = resolve;
+    });
+    let saveAnswered = () => {};
+    const answered = new Promise<void>((resolve) => {
+      saveAnswered = resolve;
+    });
+    let held = false;
+    const buffered = async (r: Response) =>
+      new Response(await r.text(), { status: r.status, headers: { "content-type": "application/json" } });
+    window.fetch = async (input, init) => {
+      const req = new Request(input, init);
+      if (!w.armMeRace || new URL(req.url).pathname !== "/api/me") return real(req);
+      if (req.method === "PATCH") {
+        await read;
+        const response = await buffered(await real(req));
+        w.meRace.push("save");
+        saveAnswered();
+        return response;
+      }
+      if (req.method === "GET" && !held) {
+        held = true;
+        // By URL, without the query's abort signal: a cancelled request
+        // must still be answered here, or the save would wait forever.
+        const response = await buffered(await real(req.url));
+        staleRead();
+        await answered;
+        w.meRace.push("stale");
+        return response;
+      }
+      return real(req);
+    };
+  });
+
+  const invitee = await ctx.newPage();
+  await apiSignIn(invitee, inviteeEmail);
+  await invitee.goto(`/join/${code}`);
+  await expect(invitee).toHaveURL(/\/getting-started/, { timeout: 10_000 });
+  // Let the tour's own /api/me finish, so the one held is Home's.
+  await invitee.waitForLoadState("networkidle");
+  await invitee.evaluate(() => {
+    (window as unknown as { armMeRace?: boolean }).armMeRace = true;
+  });
+  await invitee.getByTestId("getting-started-skip").click();
+
+  await expect
+    .poll(() => invitee.evaluate(() => (window as unknown as { meRace: string[] }).meRace), { timeout: 10_000 })
+    .toEqual(["save", "stale"]);
+  await expect(invitee.getByText("Baby stale-me").first()).toBeVisible({ timeout: 10_000 });
+  await expect(invitee).toHaveURL(/\/home/);
+  await ctx.close();
+});

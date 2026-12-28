@@ -6,10 +6,14 @@ export const PASSWORD = "E2e-password-1";
 
 let counter = 0;
 
-/** A unique email per call so specs never collide on accounts. */
+/**
+ * A unique email per call so specs never collide on accounts. Random, not
+ * just a clock and a counter: every worker process has its own counter, and
+ * two of them running the same spec can share a millisecond.
+ */
 export function freshEmail(tag: string): string {
   counter += 1;
-  return `${tag}-${Date.now()}-${counter}@e2e.test`;
+  return `${tag}-${Date.now()}-${counter}-${Math.random().toString(36).slice(2, 8)}@e2e.test`;
 }
 
 /**

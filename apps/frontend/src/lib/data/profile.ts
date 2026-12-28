@@ -140,7 +140,13 @@ export function registerProfileMutationDefaults(qc: QueryClient) {
       if (snap?.previous) qc.setQueryData(["me"], snap.previous);
       toast(err.message, "error");
     },
-    onSuccess: (me: Me) => {
+    onSuccess: async (me: Me) => {
+      // Home mounts, and refetches `me`, while this save is in flight. That
+      // GET can carry a snapshot from before the save and land right behind
+      // this response: written after it, in the same render, it flipped
+      // onboarded back to false before the shell had ever seen true, and
+      // sent the caretaker back into the tour. Drop it; this answer is newer.
+      await qc.cancelQueries({ queryKey: ["me"] });
       qc.setQueryData(["me"], me);
       void qc.invalidateQueries({ queryKey: ["members"] });
     },
